@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FASHION MAROC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      :root {
+        --emerald: #10b981;
+        --orange-pastel: #f59e0b;
+        --crimson: #dc2626;
+        --radius: 12px;
+        --muted: #6b7280;
+        --bg: #f3f4f6;
+      }
+      html,body { height:100%; }
+      body {
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+        background: var(--bg);
+        color: #111827;
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+      }
+      .app-container { max-width:1200px; margin:0 auto; padding:28px; }
+      header.site-header { margin-bottom:18px; }
+      .card { border-radius: var(--radius); box-shadow: 0 6px 18px rgba(15,23,42,0.06); border: none; }
+      .kpi-card { padding:20px; border-radius: var(--radius); }
+      .kpi-value { font-size:1.8rem; font-weight:700; }
+      .badge-emerald { background: rgba(16,185,129,0.12); color: var(--emerald); border-radius:8px; padding:.35rem .6rem; font-weight:600; }
+      .badge-amber { background: rgba(245,158,11,0.12); color: var(--orange-pastel); border-radius:8px; padding:.35rem .6rem; font-weight:600; }
+      .badge-crimson { background: rgba(220,38,38,0.08); color: var(--crimson); border-radius:8px; padding:.35rem .6rem; font-weight:700; }
+      .table-alerts tr.rupture { background: rgba(220,38,38,0.03); }
+      .table-alerts tr.alerte { background: rgba(245,158,11,0.03); }
+      .progress-track { height:18px; background: rgba(0,0,0,0.06); border-radius:999px; overflow:hidden; }
+      .progress-bar-custom { height:100%; border-radius:999px; background: linear-gradient(90deg, var(--crimson), var(--orange-pastel), var(--emerald)); }
+      a.logo { text-decoration:none; color: inherit; }
+      .small-muted { color: var(--muted); }
+    </style>
+</head>
+<body>
+  <header class="site-header py-3">
+    <div class="container app-container d-flex align-items-center justify-content-between">
+      <a class="logo d-flex align-items-center" href="/">
+        <div class="me-3" style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#fff,#f3f4f6);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(15,23,42,0.06)">
+          <strong style="color:var(--emerald)">FM</strong>
+        </div>
+        <div>
+          <h2 class="mb-0 h5">FASHION MAROC</h2>
+          <small class="text-muted">Gestion du stock</small>
+        </div>
+      </a>
+      <nav class="d-flex align-items-center gap-3">
+        {% if current_user.is_authenticated %}
+          <span class="text-muted small">Rôle: <strong class="text-dark">{{ current_user.role }}</strong></span>
+          <a href="{{ url_for('stock.dashboard') }}" class="text-decoration-none text-dark fw-semibold">Tableau de bord</a>
+          <a href="{{ url_for('stock.rapports') }}" class="text-decoration-none text-dark fw-semibold">Rapports</a>
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">Se déconnecter</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">Se connecter</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container app-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

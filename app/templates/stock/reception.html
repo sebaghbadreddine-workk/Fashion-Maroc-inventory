@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FASHION MAROC — Réception de livraison</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS v4 Play CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        --color-emerald-50: #ecfdf5;
+        --color-emerald-100: #d1fae5;
+        --color-emerald-200: #a7f3d0;
+        --color-emerald-600: #059669;
+        --color-emerald-700: #047857;
+        --color-emerald-800: #065f46;
+      }
+      
+      /* Subtle premium pattern overlay */
+      .bg-grid-pattern {
+        background-size: 64px 64px;
+        background-image: 
+          linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
+      }
+    </style>
+</head>
+<body class="min-h-full font-sans antialiased text-slate-900 bg-slate-50 flex flex-col relative pb-12">
+
+    <!-- Ambient background glows -->
+    <div class="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-emerald-500/5 blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[20%] right-[-5%] w-[40%] h-[40%] rounded-full bg-emerald-600/5 blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full bg-grid-pattern min-h-screen">
+        
+        <!-- Header / Navigation -->
+        <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex h-16 justify-between items-center">
+                    
+                    <!-- Logo / Brand -->
+                    <div class="flex items-center gap-3">
+                        <a href="{{ url_for('stock.dashboard') }}" class="flex items-center gap-3 group">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 shadow-md shadow-emerald-600/10 transition-all duration-300 group-hover:scale-105">
+                                <span class="text-white font-bold text-sm tracking-wider">FM</span>
+                            </div>
+                            <div>
+                                <span class="font-bold text-base tracking-tight text-slate-900 block">FASHION MAROC</span>
+                                <span class="text-slate-400 text-[10px] uppercase font-semibold tracking-wider block -mt-1">Gestion de stock</span>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <!-- Center Nav Links -->
+                    <nav class="hidden md:flex space-x-8">
+                        <a href="{{ url_for('stock.dashboard') }}" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:border-slate-300 hover:text-slate-700 transition-all">
+                            Tableau de bord
+                        </a>
+                        <a href="{{ url_for('stock.rapports') }}" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:border-slate-300 hover:text-slate-700 transition-all">
+                            Rapports
+                        </a>
+                    </nav>
+                    
+                    <!-- User Profile & Action -->
+                    <div class="flex items-center gap-4">
+                        {% if current_user.is_authenticated %}
+                            <div class="hidden sm:flex flex-col items-end">
+                                <span class="text-xs font-semibold text-slate-900">{{ current_user.username }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 mt-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border {% if current_user.role == 'GERANT' %}bg-purple-50 text-purple-700 border-purple-200{% elif current_user.role == 'RESPONSABLE_STOCK' %}bg-blue-50 text-blue-700 border-blue-200{% else %}bg-slate-100 text-slate-700 border-slate-200{% endif %}">
+                                    {{ current_user.role.replace('_', ' ') }}
+                                </span>
+                            </div>
+                            <a href="{{ url_for('auth.logout') }}" class="inline-flex items-center justify-center px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition-all duration-150 active:scale-[0.97]">
+                                Se déconnecter
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-xs transition-all active:scale-[0.97]">
+                                Se connecter
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Wrapper -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 relative z-10">
+            
+            <!-- Back navigation and title -->
+            <div class="mb-8">
+                <a href="{{ url_for('stock.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors duration-150 group">
+                    <!-- Left Arrow SVG -->
+                    <svg class="h-4 w-4 transform transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Retour au tableau de bord
+                </a>
+                
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl mt-3.5">
+                    Réception de livraison
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">
+                    Saisie et rapprochement des quantités reçues pour la commande fournisseur
+                </p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="space-y-3 mb-8">
+                  {% for category, message in messages %}
+                    <div class="p-4 rounded-xl text-sm flex items-start gap-3 border transition-all duration-300 {% if category == 'success' %}bg-emerald-50 text-emerald-800 border-emerald-200/60{% else %}bg-rose-50 text-rose-800 border-rose-200/60{% endif %}" role="alert">
+                      {% if category == 'success' %}
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      {% else %}
+                        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                      {% endif %}
+                      <div class="font-medium flex-1 leading-relaxed">{{ message }}</div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <!-- Main Form and Details Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Details Commande (4 cols) -->
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/60 p-6 shadow-xs">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-3 mb-5">Détails Commande</h3>
+                    
+                    <div class="space-y-4.5">
+                        <div>
+                            <span class="text-xs text-slate-400 block">ID Commande</span>
+                            <span class="text-sm font-bold text-slate-900 mt-1 block">#{{ commande.id }}</span>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-4.5">
+                            <span class="text-xs text-slate-400 block">Fournisseur</span>
+                            <span class="text-sm font-semibold text-slate-900 mt-1 block">{{ commande.fournisseur.nom }}</span>
+                            <span class="text-xs text-slate-500 font-mono mt-0.5 block">{{ commande.fournisseur.contact }}</span>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-4.5">
+                            <span class="text-xs text-slate-400 block">Date de Commande</span>
+                            <span class="text-sm font-medium text-slate-800 mt-1 block">{{ commande.date_commande.strftime('%d/%m/%Y') if commande.date_commande else '—' }}</span>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-4.5">
+                            <span class="text-xs text-slate-400 block">Date Livraison Prévue</span>
+                            <span class="text-sm font-medium text-slate-800 mt-1 block">{{ commande.date_livraison_prev.strftime('%d/%m/%Y') if commande.date_livraison_prev else '—' }}</span>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-4.5">
+                            <span class="text-xs text-slate-400 block mb-1.5">Statut Actuel</span>
+                            {% if commande.statut == 'LIVREE' %}
+                              <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-200">
+                                LIVRÉE
+                              </span>
+                            {% elif commande.statut == 'PARTIEL' or commande.statut == 'PARTIELLEMENT_LIVREE' %}
+                              <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
+                                LIVRAISON PARTIELLE
+                              </span>
+                            {% elif commande.statut == 'EN_COURS' %}
+                              <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800 border border-blue-200">
+                                EN COURS
+                              </span>
+                            {% else %}
+                              <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800 border border-slate-200">
+                                {{ commande.statut.replace('_', ' ') }}
+                              </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Form Saisie (8 cols) -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/60 shadow-xs overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-sm font-semibold text-slate-900">Saisie de Réception</h3>
+                        <p class="text-xs text-slate-400">Renseignez les quantités reçues de chaque article (mise à jour transactionnelle)</p>
+                    </div>
+
+                    <form action="{{ url_for('stock.reception', commande_id=commande.id) }}" method="POST" class="p-6">
+                        
+                        <div class="overflow-x-auto -mx-6 mb-6">
+                            <table class="min-w-full divide-y divide-slate-100">
+                                <thead class="bg-slate-50/30">
+                                    <tr>
+                                        <th scope="col" class="pl-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Article</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Taille/Couleur</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">Commandé</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reçu Cumulé</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">Écart Restant</th>
+                                        <th scope="col" class="pr-6 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider pr-6" style="width: 130px;">Nouvelle Réception</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 bg-white">
+                                    {% for ligne in lignes %}
+                                    <tr class="hover:bg-slate-50/30 transition-colors duration-150">
+                                        <td class="pl-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-semibold text-slate-900">{{ ligne.produit.designation }}</div>
+                                            <div class="text-xs text-slate-400 font-mono mt-0.5">ID: {{ ligne.id_produit }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex gap-1.5">
+                                                <span class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-650 text-slate-600">
+                                                    {{ ligne.produit.tail or '—' }}
+                                                </span>
+                                                <span class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-650 text-slate-600">
+                                                    {{ ligne.produit.couleur or '—' }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-slate-500">
+                                            {{ ligne.quantite_commandee }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-slate-500">
+                                            {{ ligne.quantite_effectuee }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm">
+                                            {% set reste = ligne.quantite_commandee - ligne.quantite_effectuee %}
+                                            {% if reste > 0 %}
+                                              <span class="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-100">
+                                                {{ reste }} restants
+                                              </span>
+                                            {% else %}
+                                              <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-100">
+                                                Complet ✓
+                                              </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="pr-6 py-4 whitespace-nowrap text-right">
+                                            <input type="number" 
+                                                   name="quantite_recue_{{ ligne.id_produit }}" 
+                                                   class="w-20 px-3 py-1.5 text-right font-bold text-slate-900 border border-slate-200 rounded-xl text-sm focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all duration-150 disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200"
+                                                   min="0" 
+                                                   value="{{ reste if reste > 0 else 0 }}" 
+                                                   {% if commande.statut == 'LIVREE' %}disabled{% endif %}
+                                                   required>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Form Actions and Database Notice -->
+                        <div class="border-t border-slate-100 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                                <!-- Secure/Lock SVG -->
+                                <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                Enregistrement sécurisé et atomique des stocks.
+                            </div>
+                            
+                            <div class="flex justify-end gap-2.5">
+                                <a href="{{ url_for('stock.dashboard') }}" 
+                                   class="inline-flex items-center justify-center px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150 active:scale-[0.97]">
+                                    Annuler
+                                </a>
+                                {% if commande.statut != 'LIVREE' %}
+                                  <button type="submit" 
+                                          class="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-xs transition-all duration-150 hover:shadow-lg hover:shadow-emerald-600/10 active:scale-[0.97] cursor-pointer">
+                                      Valider la Réception
+                                  </button>
+                                {% else %}
+                                  <button type="button" 
+                                          class="inline-flex items-center justify-center px-4 py-2 bg-slate-100 text-slate-400 border border-slate-200 rounded-xl text-sm font-semibold cursor-not-allowed" 
+                                          disabled>
+                                      Commande Livrée
+                                  </button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+            
+        </main>
+        
+    </div>
+
+</body>
+</html>

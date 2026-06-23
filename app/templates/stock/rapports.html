@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FASHION MAROC — Rapports & Analyses</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS v4 Play CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        --color-emerald-50: #ecfdf5;
+        --color-emerald-100: #d1fae5;
+        --color-emerald-200: #a7f3d0;
+        --color-emerald-600: #059669;
+        --color-emerald-700: #047857;
+        --color-emerald-800: #065f46;
+      }
+      
+      /* Subtle premium pattern overlay */
+      .bg-grid-pattern {
+        background-size: 64px 64px;
+        background-image: 
+          linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
+      }
+    </style>
+</head>
+<body class="min-h-full font-sans antialiased text-slate-900 bg-slate-50 flex flex-col relative pb-12">
+
+    <!-- Ambient background glows -->
+    <div class="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full bg-emerald-500/5 blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[20%] left-[-5%] w-[40%] h-[40%] rounded-full bg-emerald-600/5 blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full bg-grid-pattern min-h-screen">
+        
+        <!-- Header / Navigation -->
+        <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex h-16 justify-between items-center">
+                    
+                    <!-- Logo / Brand -->
+                    <div class="flex items-center gap-3">
+                        <a href="{{ url_for('stock.dashboard') }}" class="flex items-center gap-3 group">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 shadow-md shadow-emerald-600/10 transition-all duration-300 group-hover:scale-105">
+                                <span class="text-white font-bold text-sm tracking-wider">FM</span>
+                            </div>
+                            <div>
+                                <span class="font-bold text-base tracking-tight text-slate-900 block">FASHION MAROC</span>
+                                <span class="text-slate-400 text-[10px] uppercase font-semibold tracking-wider block -mt-1">Gestion de stock</span>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <!-- Center Nav Links -->
+                    <nav class="hidden md:flex space-x-8">
+                        <a href="{{ url_for('stock.dashboard') }}" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:border-slate-300 hover:text-slate-700 transition-all">
+                            Tableau de bord
+                        </a>
+                        <a href="{{ url_for('stock.rapports') }}" class="inline-flex items-center px-1 pt-1 border-b-2 border-emerald-600 text-sm font-semibold text-slate-900">
+                            Rapports
+                        </a>
+                    </nav>
+                    
+                    <!-- User Profile & Action -->
+                    <div class="flex items-center gap-4">
+                        {% if current_user.is_authenticated %}
+                            <div class="hidden sm:flex flex-col items-end">
+                                <span class="text-xs font-semibold text-slate-900">{{ current_user.username }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 mt-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border {% if current_user.role == 'GERANT' %}bg-purple-50 text-purple-700 border-purple-200{% elif current_user.role == 'RESPONSABLE_STOCK' %}bg-blue-50 text-blue-700 border-blue-200{% else %}bg-slate-100 text-slate-700 border-slate-200{% endif %}">
+                                    {{ current_user.role.replace('_', ' ') }}
+                                </span>
+                            </div>
+                            <a href="{{ url_for('auth.logout') }}" class="inline-flex items-center justify-center px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition-all duration-150 active:scale-[0.97]">
+                                Se déconnecter
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-xs transition-all active:scale-[0.97]">
+                                Se connecter
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Wrapper -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 relative z-10">
+            
+            <!-- Page Title and breadcrumbs -->
+            <div class="md:flex md:items-center md:justify-between mb-8">
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                        Rapports & Analyses
+                    </h1>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Valorisation financière et répartition du stock par catégorie d'articles
+                    </p>
+                </div>
+            </div>
+
+            <!-- Total Stock Value Banner (Hero-style card) -->
+            <div class="rounded-2xl border border-slate-200/60 bg-white p-6 sm:p-8 shadow-xs mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 relative overflow-hidden">
+                <div class="absolute right-0 top-0 translate-x-12 -translate-y-12 w-48 h-48 rounded-full bg-emerald-500/5 blur-2xl pointer-events-none"></div>
+                
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block">Valeur Totale du Stock</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-600 mt-2">
+                        {{ "{:,.2f}".format(total_valeur) }} DH
+                    </h2>
+                </div>
+                
+                <div class="shrink-0 flex items-center">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Mise à jour en temps réel
+                    </span>
+                </div>
+            </div>
+
+            <!-- Main Charts & Details Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <!-- Chart Card (Pie / Donut) -->
+                <div class="flex flex-col bg-white rounded-2xl border border-slate-200/60 shadow-xs overflow-hidden p-6 min-h-[460px] justify-between">
+                    <div class="mb-6">
+                        <h3 class="text-sm font-semibold text-slate-900">Répartition par Catégorie</h3>
+                        <p class="text-xs text-slate-400">Rapport visuel de la distribution financière du stock</p>
+                    </div>
+                    
+                    <div class="flex-1 flex items-center justify-center py-6">
+                        <div class="relative w-full max-w-[280px] sm:max-w-[320px] mx-auto">
+                            <canvas id="stockPieChart" data-labels='{{ labels | tojson }}' data-values='{{ values | tojson }}'></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Table Card -->
+                <div class="flex flex-col bg-white rounded-2xl border border-slate-200/60 shadow-xs overflow-hidden min-h-[460px]">
+                    <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-sm font-semibold text-slate-900">Détails Financiers</h3>
+                        <p class="text-xs text-slate-400">Valeur exacte et part relative de chaque catégorie d'articles</p>
+                    </div>
+                    
+                    <div class="flex-1 overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-100">
+                            <thead class="bg-slate-50/20">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Catégorie</th>
+                                    <th scope="col" class="px-6 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">Valeur Financière</th>
+                                    <th scope="col" class="px-6 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider pr-6">Part</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                {% for label in labels %}
+                                  {% set val = values[loop.index0] %}
+                                  {% set pct = (val / total_valeur * 100) if total_valeur > 0 else 0 %}
+                                  <tr class="hover:bg-slate-50/50 transition-colors duration-150">
+                                    <td class="px-6 py-4.5 whitespace-nowrap">
+                                        <div class="flex items-center gap-3">
+                                            <!-- Color dot compiled by Javascript dynamically -->
+                                            <span class="category-color-indicator inline-block w-2.5 h-2.5 rounded-full shrink-0"></span>
+                                            <span class="text-sm font-semibold text-slate-900">{{ label }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4.5 whitespace-nowrap text-right text-sm font-bold text-slate-700">
+                                        {{ "{:,.2f}".format(val) }} DH
+                                    </td>
+                                    <td class="px-6 py-4.5 whitespace-nowrap text-right pr-6">
+                                        <span class="inline-flex items-center rounded-lg bg-slate-55 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 border border-slate-200/50">
+                                            {{ "{:.1f}%".format(pct) }}
+                                        </span>
+                                    </td>
+                                  </tr>
+                                {% else %}
+                                  <tr>
+                                    <td colspan="3" class="px-6 py-10 text-center text-sm text-slate-400">
+                                        Aucune donnée disponible.
+                                    </td>
+                                  </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+            
+        </main>
+        
+    </div>
+
+    <!-- ChartJS Script -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('stockPieChart').getContext('2d');
+        
+        // Curated high-fidelity palette matching tailwind style colors
+        const bgColors = [
+          'rgba(59, 130, 246, 0.85)',   // Blue-500
+          'rgba(16, 185, 129, 0.85)',   // Emerald-500
+          'rgba(245, 158, 11, 0.85)',   // Amber-500
+          'rgba(239, 68, 68, 0.85)',    // Crimson-500
+          'rgba(139, 92, 246, 0.85)',   // Purple-500
+        ];
+        
+        const borderColors = [
+          '#3b82f6',
+          '#10b981',
+          '#f59e0b',
+          '#ef4444',
+          '#8b5cf6',
+        ];
+
+        const chartElement = document.getElementById('stockPieChart');
+        const labels = JSON.parse(chartElement.dataset.labels || '[]');
+        const dataValues = JSON.parse(chartElement.dataset.values || '[]');
+
+        // Apply colors to indicators in table
+        const indicators = document.querySelectorAll('.category-color-indicator');
+        indicators.forEach((indicator, index) => {
+          indicator.style.backgroundColor = borderColors[index % borderColors.length];
+        });
+
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: labels,
+            datasets: [{
+              data: dataValues,
+              backgroundColor: bgColors.slice(0, labels.length),
+              borderColor: borderColors.slice(0, labels.length),
+              borderWidth: 2,
+              hoverOffset: 12
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  padding: 20,
+                  font: {
+                    family: 'Inter, system-ui, sans-serif',
+                    size: 11,
+                    weight: '500'
+                  }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                padding: 12,
+                titleFont: {
+                  family: 'Inter, system-ui, sans-serif',
+                  size: 12,
+                  weight: '600'
+                },
+                bodyFont: {
+                  family: 'Inter, system-ui, sans-serif',
+                  size: 12,
+                  weight: '400'
+                },
+                callbacks: {
+                  label: function(context) {
+                    let value = context.raw || 0;
+                    return ` ${context.label}: ${value.toLocaleString()} DH`;
+                  }
+                }
+              }
+            },
+            cutout: '72%'
+          }
+        });
+      });
+    </script>
+</body>
+</html>
